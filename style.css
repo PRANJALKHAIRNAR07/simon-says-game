@@ -1,0 +1,525 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    position: relative;
+    text-align: center;
+    background-color: #090c14;
+    color: #e6e9ef;
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    padding: 1.5rem 1rem 3rem;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Ambient animated glow behind everything */
+body::before {
+    content: "";
+    position: fixed;
+    inset: -10%;
+    z-index: -2;
+    background:
+        radial-gradient(circle at 18% 20%, rgba(155, 93, 229, 0.20), transparent 40%),
+        radial-gradient(circle at 82% 15%, rgba(67, 170, 139, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(249, 65, 68, 0.14), transparent 45%),
+        #090c14;
+    animation: ambientDrift 18s ease-in-out infinite alternate;
+}
+
+/* faint drifting particles for ambience */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.25), transparent 60%),
+        radial-gradient(2px 2px at 70% 60%, rgba(255, 255, 255, 0.18), transparent 60%),
+        radial-gradient(2px 2px at 40% 80%, rgba(255, 255, 255, 0.2), transparent 60%),
+        radial-gradient(2px 2px at 85% 25%, rgba(255, 255, 255, 0.15), transparent 60%),
+        radial-gradient(2px 2px at 55% 45%, rgba(255, 255, 255, 0.2), transparent 60%);
+    animation: particleFloat 12s ease-in-out infinite alternate;
+}
+
+@keyframes ambientDrift {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(1.5%, -2%) scale(1.05); }
+}
+
+@keyframes particleFloat {
+    0% { transform: translateY(0); opacity: 0.7; }
+    100% { transform: translateY(-14px); opacity: 1; }
+}
+
+h1 {
+    margin: 0.5rem 0 1.1rem;
+    font-family: 'Orbitron', 'Poppins', sans-serif;
+    font-size: 2.1rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: #f5f7fa;
+    text-shadow:
+        0 0 10px rgba(155, 93, 229, 0.7),
+        0 0 24px rgba(155, 93, 229, 0.45),
+        0 0 46px rgba(67, 170, 139, 0.25);
+}
+
+h2#message {
+    font-size: 1.15rem;
+    font-weight: 500;
+    min-height: 1.6rem;
+    margin: 0.75rem auto 1.25rem;
+    color: #c7cdda;
+    transition: color 0.2s ease;
+}
+
+/* ---------------- Top bar ---------------- */
+
+.top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    max-width: 640px;
+    margin: 0 auto 1rem;
+}
+
+.difficulty-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.difficulty-label {
+    color: #9aa3b5;
+    font-size: 0.9rem;
+    margin-right: 0.25rem;
+}
+
+.diff-btn, .sound-toggle {
+    background-color: rgba(27, 35, 51, 0.65);
+    backdrop-filter: blur(8px);
+    color: #d7dbe4;
+    border: 2px solid #2a3448;
+    border-radius: 10px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.diff-btn:hover, .sound-toggle:hover {
+    transform: translateY(-2px);
+    border-color: #4a5a7d;
+}
+
+.diff-btn.selected {
+    background-color: #9B5DE5;
+    border-color: #c9a3f7;
+    color: #fff;
+    box-shadow: 0 0 14px rgba(155, 93, 229, 0.6);
+}
+
+.diff-btn:disabled, .sound-toggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ---------------- Info panel ---------------- */
+
+.info-panel {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    max-width: 640px;
+    margin: 0 auto 0.5rem;
+}
+
+.info-item {
+    background-color: rgba(20, 27, 41, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid #232c40;
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    min-width: 84px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease;
+}
+
+.info-item:hover {
+    border-color: #3a4560;
+    transform: translateY(-2px);
+}
+
+.info-label {
+    display: block;
+    font-size: 0.7rem;
+    color: #8891a5;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.info-value {
+    display: block;
+    font-family: 'Orbitron', 'Poppins', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #f5f7fa;
+}
+
+.info-item.combo-pulse {
+    animation: comboPulse 0.4s ease;
+}
+
+@keyframes comboPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); box-shadow: 0 0 20px rgba(249, 199, 79, 0.7); }
+    100% { transform: scale(1); }
+}
+
+/* ---------------- Buttons grid: a real Simon disc ---------------- */
+
+.disc-wrapper {
+    position: relative;
+    width: clamp(240px, 62vw, 360px);
+    height: clamp(240px, 62vw, 360px);
+    margin: 2rem auto;
+}
+
+/* slow-rotating glowing halo behind the disc */
+.disc-wrapper::before {
+    content: "";
+    position: absolute;
+    inset: -18px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #F94144, #F9C74F, #43AA8B, #9B5DE5, #F94144);
+    filter: blur(26px);
+    opacity: 0.35;
+    animation: haloSpin 10s linear infinite;
+    z-index: 0;
+}
+
+@keyframes haloSpin {
+    to { transform: rotate(360deg); }
+}
+
+.btn-container {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+    background-color: #05070c;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 6px solid #05070c;
+    box-shadow:
+        0 0 0 3px #1f2937,
+        0 20px 45px rgba(0, 0, 0, 0.55),
+        inset 0 0 30px rgba(0, 0, 0, 0.6);
+}
+
+.line-one, .line-two {
+    display: contents;
+}
+
+.btn {
+    cursor: pointer;
+    border: none;
+    box-shadow: inset 0 -10px 24px rgba(0, 0, 0, 0.3);
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+}
+
+/* subtle glossy highlight on each quadrant */
+.btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 55%);
+    pointer-events: none;
+}
+
+.yellow { background-color: #F9C74F; }
+.red { background-color: #F94144; }
+.purple { background-color: #9B5DE5; }
+.green { background-color: #43AA8B; }
+
+.btn:hover {
+    filter: brightness(1.12);
+}
+
+.btn:active {
+    filter: brightness(0.92);
+}
+
+.btn.disabled-input {
+    cursor: default;
+}
+
+/* Decorative center hub, purely cosmetic - clicks pass through to the buttons */
+.simon-hub {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34%;
+    height: 34%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #1c2233, #05070c 75%);
+    border: 3px solid #1f2937;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.simon-hub-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(0.6rem, 1.6vw, 0.85rem);
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #7b8bab;
+    text-shadow: 0 0 10px rgba(155, 93, 229, 0.5);
+}
+
+/* Computer flash - ONLY ONCE, brighten & glow, color stays visible */
+
+.flash {
+    animation: flashEffect 0.3s ease 1;
+    z-index: 3;
+}
+
+@keyframes flashEffect {
+    0% {
+        filter: brightness(1);
+        box-shadow: inset 0 -10px 24px rgba(0, 0, 0, 0.3);
+    }
+    50% {
+        filter: brightness(1.7);
+        box-shadow: inset 0 0 50px 10px rgba(255, 255, 255, 0.85);
+    }
+    100% {
+        filter: brightness(1);
+        box-shadow: inset 0 -10px 24px rgba(0, 0, 0, 0.3);
+    }
+}
+
+/* User click flash - ONLY ONCE */
+
+.userflash {
+    animation: userFlashEffect 0.2s ease 1;
+    z-index: 3;
+}
+
+@keyframes userFlashEffect {
+    0% {
+        filter: brightness(1);
+    }
+    50% {
+        filter: brightness(1.45);
+        box-shadow: inset 0 0 35px 6px rgba(255, 255, 255, 0.6);
+    }
+    100% {
+        filter: brightness(1);
+        box-shadow: inset 0 -10px 24px rgba(0, 0, 0, 0.3);
+    }
+}
+
+/* Shake when a life is lost */
+
+.shake {
+    animation: shakeEffect 0.4s ease;
+}
+
+@keyframes shakeEffect {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+}
+
+/* ---------------- Start / Play again button ---------------- */
+
+.start-btn {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #9B5DE5, #7b3fd1);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 0.85rem 2.2rem;
+    font-family: 'Orbitron', 'Poppins', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(123, 63, 209, 0.5);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* diagonal shimmer sweep */
+.start-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-20deg);
+    animation: shimmerSweep 3.2s ease-in-out infinite;
+}
+
+@keyframes shimmerSweep {
+    0% { left: -60%; }
+    50% { left: 130%; }
+    100% { left: 130%; }
+}
+
+.start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(123, 63, 209, 0.65);
+}
+
+.start-btn:active {
+    transform: translateY(0);
+}
+
+.start-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.start-btn:disabled::before {
+    animation-play-state: paused;
+    opacity: 0;
+}
+
+/* ---------------- Game over overlay ---------------- */
+
+.game-over-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(5, 8, 14, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    transition: opacity 0.2s ease;
+}
+
+.game-over-overlay.hidden {
+    display: none;
+}
+
+.game-over-panel {
+    background-color: rgba(20, 27, 41, 0.85);
+    backdrop-filter: blur(14px);
+    border: 1px solid #2a3448;
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 60px rgba(249, 65, 68, 0.12);
+    max-width: 90vw;
+    animation: gameOverPop 0.3s ease;
+}
+
+@keyframes gameOverPop {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.game-over-title {
+    font-family: 'Orbitron', 'Poppins', sans-serif;
+    font-size: 1.5rem;
+    color: #F94144;
+    margin-bottom: 1rem;
+    letter-spacing: 1px;
+    text-shadow: 0 0 16px rgba(249, 65, 68, 0.5);
+}
+
+.game-over-stat {
+    font-size: 1.05rem;
+    margin: 0.35rem 0;
+    color: #d7dbe4;
+}
+
+/* ---------------- Toasts ---------------- */
+
+.toast-container {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 100;
+}
+
+.toast {
+    background-color: rgba(27, 35, 51, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid #3a4560;
+    border-left: 4px solid #F9C74F;
+    color: #f5f7fa;
+    padding: 0.6rem 1.1rem;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    font-size: 0.9rem;
+    font-weight: 500;
+    animation: toastIn 0.25s ease, toastOut 0.3s ease 2.5s forwards;
+}
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toastOut {
+    from { opacity: 1; }
+    to { opacity: 0; transform: translateX(30px); }
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 600px) {
+    h1 {
+        font-size: 1.5rem;
+        letter-spacing: 2px;
+    }
+
+    .disc-wrapper {
+        margin: 1.5rem auto;
+    }
+
+    .info-item {
+        min-width: 70px;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .info-value {
+        font-size: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before, body::after, .disc-wrapper::before, .start-btn::before {
+        animation: none;
+    }
+}
